@@ -6,6 +6,7 @@ only, so it runs exactly as the grader runs it: python3 -P -s main.py.
 """
 
 import os
+import re
 import sys
 
 ENTRY = (
@@ -14,13 +15,13 @@ ENTRY = (
 )
 MAX_CHARS = 280
 
-# Abbreviations whose dots are not sentence ends ("3 a.m." must not
-# count as two sentences). The bounty requires exactly one sentence.
+# Dots that are not sentence ends: decimals ("$0.40") and abbreviations
+# ("3 a.m."). The bounty requires exactly one sentence.
 ABBREVIATIONS = ("a.m.", "p.m.")
 
 
 def sentence_count(text: str) -> int:
-    scrubbed = text
+    scrubbed = re.sub(r"(\d)\.(\d)", r"\1\2", text)
     for abbr in ABBREVIATIONS:
         scrubbed = scrubbed.replace(abbr, abbr.replace(".", ""))
     return sum(1 for ch in scrubbed if ch in ".!?")
