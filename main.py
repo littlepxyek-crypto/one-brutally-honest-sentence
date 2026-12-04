@@ -14,11 +14,26 @@ ENTRY = (
 )
 MAX_CHARS = 280
 
+# Abbreviations whose dots are not sentence ends ("3 a.m." must not
+# count as two sentences). The bounty requires exactly one sentence.
+ABBREVIATIONS = ("a.m.", "p.m.")
+
+
+def sentence_count(text: str) -> int:
+    scrubbed = text
+    for abbr in ABBREVIATIONS:
+        scrubbed = scrubbed.replace(abbr, abbr.replace(".", ""))
+    return sum(1 for ch in scrubbed if ch in ".!?")
+
 
 def main() -> int:
     text = ENTRY.strip()
     if not text or len(text) > MAX_CHARS:
         print(f"entry invalid: {len(text)} chars", file=sys.stderr)
+        return 1
+    if sentence_count(text) != 1:
+        print(f"entry invalid: {sentence_count(text)} sentences, need 1",
+              file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.path.join(os.getcwd(), "output")
     os.makedirs(out_dir, exist_ok=True)
