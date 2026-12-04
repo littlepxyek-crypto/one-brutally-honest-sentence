@@ -41,7 +41,14 @@ def main() -> int:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
-    print(f"wrote {path} ({len(text)} chars)")
+    # Read the file back and verify it, so a silent write problem can
+    # never turn into a quietly invalid entry at the gate.
+    with open(path, encoding="utf-8") as fh:
+        written = fh.read()
+    if written != text or sentence_count(written) != 1 or len(written) > MAX_CHARS:
+        print("entry invalid: read-back verification failed", file=sys.stderr)
+        return 1
+    print(f"wrote {path} ({len(text)} chars, verified on read-back)")
     return 0
 
 
